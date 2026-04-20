@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Moja lista zadań</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f2f2f2;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    width: 400px;
+    margin: 50px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+h1 {
+    text-align: center;
+}
+
+input {
+    width: 70%;
+    padding: 10px;
+}
+
+button {
+    padding: 10px;
+    cursor: pointer;
+}
+
+li {
+    margin-top: 10px;
+    padding: 10px;
+    background: #eee;
+    display: flex;
+    justify-content: space-between;
+}
+
+.done {
+    text-decoration: line-through;
+    color: gray;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Moja lista</h1>
+
+    <input type="text" id="taskInput" placeholder="Wpisz zadanie">
+    <button id="addBtn">Dodaj</button>
+
+    <ul id="list"></ul>
+</div>
+
+<script>
+class Task {
+    constructor(text) {
+        this.text = text;
+        this.done = false;
+        this.id = Date.now();
+    }
+}
+
+let tasks = [];
+
+const input = document.getElementById("taskInput");
+const addBtn = document.getElementById("addBtn");
+const list = document.querySelector("#list");
+
+function loadTasks() {
+    let data = localStorage.getItem("tasks");
+    if (data) {
+        tasks = JSON.parse(data);
+    }
+}
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function render() {
+    list.innerHTML = "";
+
+    tasks.forEach(task => {
+        let li = document.createElement("li");
+
+        let span = document.createElement("span");
+        span.innerText = task.text;
+
+        if (task.done) {
+            span.classList.add("done");
+        }
+
+        span.addEventListener("click", function() {
+            task.done = !task.done;
+            saveTasks();
+            render();
+        });
+
+        let delBtn = document.createElement("button");
+        delBtn.innerText = "X";
+
+        delBtn.addEventListener("click", function() {
+            tasks = tasks.filter(t => t.id !== task.id);
+            saveTasks();
+            render();
+        });
+
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        list.appendChild(li);
+    });
+}
+
+addBtn.addEventListener("click", function() {
+    if (input.value === "") {
+        alert("Wpisz coś!");
+        return;
+    }
+
+    let newTask = new Task(input.value);
+    tasks.push(newTask);
+
+    input.value = "";
+
+    saveTasks();
+    render();
+});
+
+input.addEventListener("keypress", function(e) {
+    if (e.key === "Enter") {
+        addBtn.click();
+    }
+});
+
+loadTasks();
+render();
+
+</script>
+
+</body>
+</html>
